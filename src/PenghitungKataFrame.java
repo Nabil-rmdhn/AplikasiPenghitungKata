@@ -14,6 +14,58 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
      */
     public PenghitungKataFrame() {
         initComponents();
+        
+        btnCetak.setEnabled(false); // Tombol Cetak mati di awal
+        
+        
+
+        
+        // Pencarian otomatis saat mengetik
+        txtPencarian.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        public void insertUpdate(javax.swing.event.DocumentEvent e) { cariKata(); }
+        public void removeUpdate(javax.swing.event.DocumentEvent e) { cariKata(); }
+        public void changedUpdate(javax.swing.event.DocumentEvent e) { cariKata(); }
+    });
+        
+        txtText.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        public void insertUpdate(javax.swing.event.DocumentEvent e) { periksaIsiText(); }
+        public void removeUpdate(javax.swing.event.DocumentEvent e) { periksaIsiText(); }
+        public void changedUpdate(javax.swing.event.DocumentEvent e) { periksaIsiText(); }
+    });
+
+
+    }
+    private void cariKata() {
+        // Ambil teks di area teks dan kata yang dicari
+        String teks = txtText.getText().toLowerCase();
+        String kataDicari = txtPencarian.getText().toLowerCase().trim();
+
+        // Hapus highlight sebelumnya
+        javax.swing.text.Highlighter highlighter = txtText.getHighlighter();
+        highlighter.removeAllHighlights();
+
+        // Jika kolom pencarian kosong, selesai
+        if (kataDicari.isEmpty()) {
+            return;
+        }
+        
+        // Cari dan highlight semua kemunculan kata
+        int index = teks.indexOf(kataDicari);
+        while (index >= 0) {
+            try {
+                int end = index + kataDicari.length();
+                highlighter.addHighlight(index, end,
+                    new javax.swing.text.DefaultHighlighter.DefaultHighlightPainter(java.awt.Color.YELLOW));
+                index = teks.indexOf(kataDicari, end);
+            } catch (javax.swing.text.BadLocationException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+    
+    private void periksaIsiText() {
+        String teks = txtText.getText().trim();
+        btnCetak.setEnabled(!teks.isEmpty());
     }
 
     /**
@@ -27,6 +79,7 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
 
         jPanel3 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
+        lblJudul = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         lblPencarian = new javax.swing.JLabel();
         txtPencarian = new javax.swing.JTextField();
@@ -41,7 +94,6 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
         lblJumlahKata = new javax.swing.JLabel();
         lblJumlahKalimat = new javax.swing.JLabel();
         lblJumlahParagraf = new javax.swing.JLabel();
-        lblJudul = new javax.swing.JLabel();
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -56,7 +108,14 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jPanel1.setForeground(new java.awt.Color(153, 153, 153));
+        jPanel1.setBackground(new java.awt.Color(204, 204, 204));
+        jPanel1.setForeground(new java.awt.Color(102, 102, 102));
+
+        lblJudul.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        lblJudul.setText("APLIKASI PENGHITUNG KATA");
+        jPanel1.add(lblJudul);
+
+        jPanel2.setBackground(new java.awt.Color(204, 204, 204));
 
         lblPencarian.setText("Pencarian Kata");
 
@@ -81,6 +140,11 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
         });
 
         btnCetak.setText("Cetak");
+        btnCetak.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCetakActionPerformed(evt);
+            }
+        });
 
         lblKarakterDenganSpasi.setText("Karakter (Dengan Spasi)   :");
 
@@ -102,7 +166,7 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
                     .addComponent(txtPencarian)
                     .addComponent(jScrollPane1)
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(btnHitung, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnHitung, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnHapus)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -148,33 +212,25 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        lblJudul.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
-        lblJudul.setText("APLIKASI PENGHITUNG KATA");
-
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(67, 67, 67)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(lblJudul)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(81, Short.MAX_VALUE))
+                .addGap(146, 146, 146)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(148, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblJudul)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(19, Short.MAX_VALUE))
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -197,9 +253,10 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
         String[] kalimatArray = teks.split("[.!?]+");
         int jumlahKalimat = teks.isEmpty() ? 0 : kalimatArray.length;
         
-        // Hitung paragraf (berdasarkan baris kosong)
-        String[] paragrafArray = teks.split("\\n+");
+        // Hitung paragraf (berdasarkan dua kali Enter atau lebih)
+        String[] paragrafArray = teks.split("(\\r?\\n){2,}");
         int jumlahParagraf = teks.isEmpty() ? 0 : paragrafArray.length;
+
         
         // Tampilkan hasil
         lblKarakterDenganSpasi.setText("Karakter (Dengan Spasi): " + karakterDenganSpasi);
@@ -213,17 +270,71 @@ public class PenghitungKataFrame extends javax.swing.JFrame {
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         txtText.setText("");
-        
-        // Reset hasil label
+        txtPencarian.setText("");
+    
         lblKarakterDenganSpasi.setText("Karakter (Dengan Spasi): 0");
         lblKarakterTanpaSpasi.setText("Karakter (Tanpa Spasi): 0");
         lblJumlahKata.setText("Jumlah Kata: 0");
         lblJumlahKalimat.setText("Jumlah Kalimat: 0");
         lblJumlahParagraf.setText("Jumlah Paragraf: 0");
+
+        txtText.getHighlighter().removeAllHighlights();
+        txtText.requestFocus();
         
-        
+        btnCetak.setEnabled(false);
+
         
     }//GEN-LAST:event_btnHapusActionPerformed
+
+    private void btnCetakActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCetakActionPerformed
+        // Buka dialog penyimpanan file
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setDialogTitle("Simpan Hasil Penghitungan");
+
+    int userSelection = chooser.showSaveDialog(this);
+
+    if (userSelection == javax.swing.JFileChooser.APPROVE_OPTION) {
+        java.io.File fileToSave = chooser.getSelectedFile();
+
+        // ✅ Tambahkan ekstensi .txt jika belum ada
+        if (!fileToSave.getAbsolutePath().toLowerCase().endsWith(".txt")) {
+            fileToSave = new java.io.File(fileToSave.getAbsolutePath() + ".txt");
+        }
+
+        // ✅ Cegah penyimpanan jika teks kosong
+        if (txtText.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                "Tidak ada teks untuk dicetak!",
+                "Peringatan", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try (java.io.PrintWriter writer = new java.io.PrintWriter(fileToSave)) {
+            // Tuliskan isi teks dan hasil penghitungan
+            writer.println("===== HASIL PENGHITUNG KATA =====");
+            writer.println();
+            writer.println("Teks Asli:");
+            writer.println(txtText.getText());
+            writer.println();
+            writer.println(lblKarakterDenganSpasi.getText());
+            writer.println(lblKarakterTanpaSpasi.getText());
+            writer.println(lblJumlahKata.getText());
+            writer.println(lblJumlahKalimat.getText());
+            writer.println(lblJumlahParagraf.getText());
+            writer.println();
+            writer.println("Tanggal Cetak: " + java.time.LocalDateTime.now());
+            writer.flush();
+
+            javax.swing.JOptionPane.showMessageDialog(this,
+                "Hasil berhasil disimpan di:\n" + fileToSave.getAbsolutePath(),
+                "Berhasil", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                "Terjadi kesalahan saat menyimpan file:\n" + e.getMessage(),
+                "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    }//GEN-LAST:event_btnCetakActionPerformed
 
     /**
      * @param args the command line arguments
